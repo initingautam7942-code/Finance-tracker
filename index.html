@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ledgerly Finance Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Finance summary">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div>
+            <p class="eyebrow">Ledgerly</p>
+            <h1>Finance Tracker</h1>
+          </div>
+        </div>
+
+        <label class="month-picker">
+          <span>Viewing month</span>
+          <input id="monthInput" type="month">
+        </label>
+
+        <label class="currency-picker">
+          <span>Display currency</span>
+          <select id="currencyInput">
+            <option value="USD">USD</option>
+            <option value="INR">INR</option>
+          </select>
+          <small id="exchangeHint">1 USD = ₹94.40</small>
+        </label>
+
+        <nav class="side-nav" aria-label="Sections">
+          <a href="#overview" class="active">Overview</a>
+          <a href="#transactions">Transactions</a>
+          <a href="#budgets">Budgets</a>
+        </nav>
+
+        <div class="cash-card">
+          <p>Available balance</p>
+          <strong id="balanceValue">$0</strong>
+          <span id="balanceHint">No transactions yet</span>
+        </div>
+      </aside>
+
+      <main>
+        <section id="overview" class="overview">
+          <div class="topbar">
+            <div>
+              <p class="eyebrow">Personal dashboard</p>
+              <h2>Money in motion</h2>
+            </div>
+            <div class="actions">
+              <button id="exportBtn" class="icon-button" title="Export CSV" aria-label="Export CSV">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              </button>
+              <label class="icon-button" title="Import CSV" aria-label="Import CSV">
+                <input id="importInput" type="file" accept=".csv,text/csv">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V10m0 0 4 4m-4-4-4 4M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/></svg>
+              </label>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Income</span>
+              <strong id="incomeValue">$0</strong>
+              <small id="incomeCount">0 entries</small>
+            </article>
+            <article class="metric">
+              <span>Expenses</span>
+              <strong id="expenseValue">$0</strong>
+              <small id="expenseCount">0 entries</small>
+            </article>
+            <article class="metric">
+              <span>Savings rate</span>
+              <strong id="savingsValue">0%</strong>
+              <small id="savingsHint">Start tracking</small>
+            </article>
+            <article class="metric">
+              <span>Budget left</span>
+              <strong id="budgetLeftValue">$0</strong>
+              <small id="budgetHint">No budgets set</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel spending-panel" aria-labelledby="spendingTitle">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Expense mix</p>
+                  <h3 id="spendingTitle">Spending by category</h3>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="categoryChart" width="560" height="300"></canvas>
+              </div>
+              <div id="categoryLegend" class="legend"></div>
+            </section>
+
+            <section class="panel" aria-labelledby="budgetTitle">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Budget guardrails</p>
+                  <h3 id="budgetTitle">Budget progress</h3>
+                </div>
+              </div>
+              <div id="budgetProgress" class="budget-progress"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="transactions" class="workspace-grid">
+          <form id="transactionForm" class="panel form-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">New entry</p>
+                <h3>Add transaction</h3>
+              </div>
+            </div>
+
+            <div class="segmented" role="group" aria-label="Transaction type">
+              <input id="expenseType" type="radio" name="type" value="expense" checked>
+              <label for="expenseType">Expense</label>
+              <input id="incomeType" type="radio" name="type" value="income">
+              <label for="incomeType">Income</label>
+            </div>
+
+            <label>
+              <span>Description</span>
+              <input id="descriptionInput" type="text" placeholder="Groceries, salary, rent..." required>
+            </label>
+
+            <div class="form-row">
+              <label>
+                <span id="amountLabel">Amount</span>
+                <input id="amountInput" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+              </label>
+              <label>
+                <span>Date</span>
+                <input id="dateInput" type="date" required>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>
+                <span>Category</span>
+                <select id="categoryInput"></select>
+              </label>
+              <label>
+                <span>Account</span>
+                <select id="accountInput">
+                  <option>Checking</option>
+                  <option>Credit Card</option>
+                  <option>Cash</option>
+                  <option>Savings</option>
+                </select>
+              </label>
+            </div>
+
+            <button class="primary-button" type="submit">Add transaction</button>
+          </form>
+
+          <section class="panel table-panel" aria-labelledby="transactionsTitle">
+            <div class="panel-header table-header">
+              <div>
+                <p class="eyebrow">Ledger</p>
+                <h3 id="transactionsTitle">Transactions</h3>
+              </div>
+              <div class="filters">
+                <input id="searchInput" type="search" placeholder="Search">
+                <select id="filterType">
+                  <option value="all">All</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expenses</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Account</th>
+                    <th class="right">Amount</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="transactionTable"></tbody>
+              </table>
+            </div>
+            <div id="emptyState" class="empty-state">
+              <strong>No transactions match this view</strong>
+              <span>Add one or adjust your filters.</span>
+            </div>
+          </section>
+        </section>
+
+        <section id="budgets" class="workspace-grid budgets-area">
+          <form id="budgetForm" class="panel form-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Plan ahead</p>
+                <h3>Set budget</h3>
+              </div>
+            </div>
+            <label>
+              <span>Category</span>
+              <select id="budgetCategoryInput"></select>
+            </label>
+            <div class="form-row">
+              <label>
+                <span>Period</span>
+                <select id="budgetPeriodInput">
+                  <option value="monthly">Monthly</option>
+                  <option value="quarterly">Quarterly</option>
+                  <option value="yearly">Yearly</option>
+                </select>
+              </label>
+              <label>
+                <span id="budgetAmountLabel">Limit</span>
+                <input id="budgetAmountInput" type="number" min="0" step="1" placeholder="0" required>
+              </label>
+            </div>
+            <button class="primary-button" type="submit">Save budget</button>
+          </form>
+
+          <section class="panel" aria-labelledby="insightsTitle">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Signals</p>
+                <h3 id="insightsTitle">Insights</h3>
+              </div>
+            </div>
+            <div id="insightList" class="insights"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <template id="rowTemplate">
+      <tr>
+        <td data-cell="date"></td>
+        <td data-cell="description"></td>
+        <td data-cell="category"></td>
+        <td data-cell="account"></td>
+        <td data-cell="amount" class="right"></td>
+        <td class="right">
+          <button class="delete-button" type="button" title="Delete transaction" aria-label="Delete transaction">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 13h8l1-13"/></svg>
+          </button>
+        </td>
+      </tr>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
